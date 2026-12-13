@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CHANTIER+ | BET SEGC</title>
+  <style>
+    :root{--bg:#080d16;--panel:#111827;--card:#172138;--line:#263650;--gold:#e5a91a;--muted:#94a3b8;--red:#ef4444;--cyan:#38bdf8;--purple:#a855f7}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f8fafc;font-family:Arial,sans-serif}header{padding:14px 20px;border-bottom:2px solid var(--gold);background:#10182a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}.brand{font-weight:800}.sub{color:var(--muted);font-size:13px}.badges button,.tabs button{border:1px solid var(--line);background:#172138;color:#dbe7f5;padding:8px 11px;border-radius:7px;cursor:pointer}.badges button:first-child,.tabs button.active{background:var(--gold);color:#111827;border-color:var(--gold)}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 20px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px}.kpi b{display:block;font-size:20px;margin-top:3px}.kpi span{color:var(--muted);font-size:12px}.gold{color:var(--gold)}.red{color:#fb7185}.cyan{color:var(--cyan)}
+    main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.75fr);gap:14px;padding:14px 20px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden}.head{padding:11px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.canvas-wrap{padding:10px}.canvas-wrap canvas{width:100%;background:#070b12;border:1px solid var(--line);border-radius:8px}.tools{padding:9px 14px;border-bottom:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.tabs{display:grid;grid-template-columns:repeat(3,1fr)}.tabs button{border:0;border-right:1px solid var(--line);border-radius:0}.content{padding:12px;max-height:700px;overflow:auto}.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px;margin-bottom:9px}.card h3{font-size:14px;margin:0 0 7px}.card p{font-size:12px;color:#cbd5e1;margin:5px 0}.pill{float:right;font-size:11px;padding:3px 7px;border-radius:20px;background:#3b2611;color:#fcd34d}.legend{display:flex;gap:14px;padding:10px 14px;color:var(--muted);font-size:12px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}@media(max-width:900px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+<header><div><div class="brand">CHANTIER+ <span style="color:var(--gold)">| BET SEGC</span></div><div class="sub">Comparatif & superposition — Villa RDC / V.S.SOL</div></div><div class="badges"><button onclick="exportPNG()">Export PNG</button><button onclick="window.print()">Imprimer</button></div></header>
+<section class="kpis"><div class="kpi"><span>Surface RDC</span><b class="gold" id="surfRdc">168,5 m²</b></div><div class="kpi"><span>Surface V.S.SOL</span><b class="cyan" id="surfSol">142,0 m²</b></div><div class="kpi"><span>Écart</span><b class="red">−26,5 m²</b></div><div class="kpi"><span>Points suivis</span><b>24</b></div></section>
+<main>
+  <section class="panel"><div class="head"><strong>Vue superposée</strong><span class="sub">Sélection interactive</span></div><div class="tools"><label><input id="rdc" type="checkbox" checked onchange="draw()"> Niveau RDC</label><label><input id="vss" type="checkbox" checked onchange="draw()"> V.S.SOL</label><label><input id="grid" type="checkbox" checked onchange="draw()"> Grille</label><label>Opacité <input id="opacity" type="range" min="20" max="100" value="75" oninput="draw()"></label></div><div class="canvas-wrap"><canvas id="canvas" width="900" height="620"></canvas></div><div class="legend"><span><i class="dot" style="background:#e5a91a"></i>RDC</span><span><i class="dot" style="background:#38bdf8"></i>V.S.SOL</span><span><i class="dot" style="background:#a855f7"></i>Zone critique</span></div></section>
+  <aside class="panel"><div class="tabs"><button class="active" onclick="tab(0,this)">Comparatif</button><button onclick="tab(1,this)">Anomalies</button><button onclick="tab(2,this)">Poteaux</button></div><div class="content" id="content"></div></aside>
+</main>
+<script>
+const c=document.getElementById('canvas'),ctx=c.getContext('2d');
+const anomalies=[
+ {t:'Escalier — RDC',p:'Vigilance',d:'Continuité à contrôler avec la cage V.S.SOL.'},
+ {t:'Vide sanitaire',p:'Critique',d:'Cote basse : vérifier les réservations techniques.'},
+ {t:'Fondations poteaux P5/P6',p:'Critique',d:'Alignement à confirmer sur les plans d’exécution.'},
+ {t:'Baies latérales',p:'OK',d:'Tracé cohérent entre les deux niveaux.'}
+];
+function draw(){
+ const r=parseInt(opacity.value)/100;c.getContext('2d').clearRect(0,0,900,620);ctx.fillStyle='#080d17';ctx.fillRect(0,0,900,620);
+ if(grid.checked){ctx.strokeStyle='#18243a';ctx.lineWidth=1;for(let x=0;x<900;x+=25){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,620);ctx.stroke()}for(let y=0;y<620;y+=25){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(900,y);ctx.stroke()}}
+ ctx.textAlign='center';ctx.font='14px Arial';ctx.fillStyle='#94a3b8';ctx.fillText('PLAN — SUPERPOSITION RDC / V.S.SOL',450,32);
+ if(rdc.checked){ctx.globalAlpha=r;ctx.strokeStyle='#e5a91a';ctx.lineWidth=6;ctx.strokeRect(130,90,640,430);ctx.strokeStyle='#8a6611';ctx.lineWidth=2;ctx.strokeRect(130,90,640,430)}
+ if(vss.checked){ctx.globalAlpha=r*.82;ctx.strokeStyle='#38bdf8';ctx.lineWidth=5;ctx.strokeRect(190,150,520,340);ctx.strokeStyle='#075985';ctx.lineWidth=2;ctx.strokeRect(190,150,520,340)}
+ ctx.globalAlpha=1;ctx.fillStyle='#a855f7';[[300,170],[610,170],[300,430],[610,430],[455,300]].forEach(q=>{ctx.beginPath();ctx.arc(q[0],q[1],10,0,Math.PI*2);ctx.fill()});
+ ctx.fillStyle='#d8b4fe';[[300,170],[610,170],[300,430],[610,430],[455,300]].forEach((q,i)=>ctx.fillText('P'+(i+1),q[0],q[1]-15));
+}
+function tab(n,el){document.queryAll=0;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));el.classList.add('active');const content=document.getElementById('content');if(n===0)content.innerHTML=`<div class="card"><h3>Comparatif des niveaux <span class="pill">Stable</span></h3><p>RDC : 168,5 m²</p><p>V.S.SOL : 142,0 m²</p><p>Écart : 26,5 m²</p><p>Décalages principaux : cage d’escalier et baies nord.</p></div>`;if(n===1)content.innerHTML=anomalies.map(a=>`<div class="card"><h3>${a.t} <span class="pill">${a.p}</span></h3><p>${a.d}</p></div>`).join('');if(n===2)content.innerHTML=`<div class="card"><h3>Poteaux repérés</h3><p>P1, P2, P3, P4, P5 : vérifier les sections et alignements.</p><p>P5/P6 : point critique identifié.</p></div>`}
+function exportPNG(){const a=document.createElement('a');a.download='chantier-plus-plan.png';a.href=c.toDataURL('image/png');a.click()}
+draw();tab(0,document.querySelector('.tabs button'));
+</script>
+</body>
+</html>
